@@ -1,0 +1,77 @@
+package se.synergy.webbshop.service;
+
+import se.synergy.webbshop.data.Store;
+import se.synergy.webbshop.model.Cart;
+import se.synergy.webbshop.model.CartItem;
+import se.synergy.webbshop.model.Order;
+import se.synergy.webbshop.model.OrderLine;
+import se.synergy.webbshop.model.Product;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.UUID;
+
+public class OrderService {
+    private final Store store;
+
+    public OrderService(Store store) {
+        this.store = store;
+    }
+
+    public Optional<Order> getOrder(int orderId) {
+        return store.getOrders().stream().filter(o -> o.getId() == orderId).findFirst();
+    }
+
+    public Result<Order> checkout(UUID cartId) {
+        Optional<Cart> maybeCart = store.getCarts().stream()
+                .filter(c -> c.getId().equals(cartId))
+                .findFirst();
+        if (maybeCart.isEmpty()) {
+            return Result.fail("Varukorgen finns inte.");
+        }
+        Cart cart = maybeCart.get();
+
+        if (cart.isCheckedOut()) {
+            return Result.fail("Varukorgen är redan utcheckad.");
+        }
+
+        if (cart.getItems().isEmpty()) {
+            return Result.fail("Varukorgen är tom.");
+        }
+
+        // Kontrollera att allt finns i lager innan vi skapar ordern
+        for (CartItem item : cart.getItems()) {
+            Product product = findProduct(item.getProductId());
+            if (item.getQuantity() > product.getStock()) {
+                return Result.fail("Det finns bara " + product.getStock() + " st " + product.getName() + " i lager.");
+            }
+        }
+
+        Order order = new Order(store.nextOrderId(), cart.getId());
+
+        for (CartItem item : cart.getItems()) {
+            Product product = findProduct(item.getProductId());
+            product.setStock(product.getStock() - item.getQuantity());
+            order.getLines().add(new OrderLine(product.getId(), product.getName(), product.getPrice(), item.getQuantity()));
+        }
+
+        BigDecimal subtotal = order.getLines().stream()
+                .map(OrderLine::lineTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        order.setSubtotal(subtotal);
+        order.setShipping(subtotal.compareTo(new BigDecimal("500")) >= 0 ? BigDecimal.ZERO : new BigDecimal("49"));
+        order.setTotal(order.getSubtotal().add(order.getShipping()));
+
+        cart.setCheckedOut(true);
+        store.getOrders().add(order);
+
+        return Result.ok(order);
+    }
+
+    private Product findProduct(int productId) {
+        return store.getProducts().stream()
+                .filter(p -> p.getId() == productId)
+                .findFirst()
+                .orElseThrow();
+    }
+}
