@@ -8,6 +8,8 @@ import se.synergy.webbshop.model.OrderLine;
 import se.synergy.webbshop.model.Product;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -39,10 +41,30 @@ public class OrderService {
             return Result.fail("Varukorgen är tom.");
         }
 
+        /*
         // Kontrollera att allt finns i lager innan vi skapar ordern
         for (CartItem item : cart.getItems()) {
             Product product = findProduct(item.getProductId());
             if (item.getQuantity() > product.getStock()) {
+                return Result.fail("Det finns bara " + product.getStock() + " st " + product.getName() + " i lager.");
+            }
+        }
+        */
+        // Använder Map för att räkna ihop totalen per produkt, eftersom samma produkt kan ligga på flera rader i varukorgen.
+        Map<Integer, Integer> totalPerProduct = new HashMap<>();
+        for (CartItem item: cart.getItems()){
+            // Här hämtar vi antal räknade, defaulten ligger på 0 om den inte setts än
+            int counted = totalPerProduct.getOrDefault(item.getProductId(), 0);
+            // Lägger till radens antal och sparar den nya totalen
+            totalPerProduct.put(item.getProductId(), counted + item.getQuantity());
+        }
+
+        // Jämför totalen per produkt med lagret innan vi skapar en order
+        for (int productId : totalPerProduct.keySet()){
+            Product product = findProduct(productId);
+            int total = totalPerProduct.get(productId);
+            // Stoppar checkout om varukorgen innehåller fler än det som finns på lager med en if-sats.
+            if (total > product.getStock()){
                 return Result.fail("Det finns bara " + product.getStock() + " st " + product.getName() + " i lager.");
             }
         }

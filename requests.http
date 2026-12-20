@@ -7,13 +7,13 @@ GET {{base}}/products
 POST {{base}}/carts
 
 ###
-@cart = KLISTRA-IN-VARUKORGENS-ID-HAR
+@cart = a7bb4a16-c8c8-406c-b7d0-b06887cea91f
 
 ### Lägg en produkt i varukorgen
 POST {{base}}/carts/{{cart}}/items
 Content-Type: application/json
 
-{ "productId": 1, "quantity": 1 }
+{ "productId": 1, "quantity": 2 }
 
 ### Visa varukorgen
 GET {{base}}/carts/{{cart}}
