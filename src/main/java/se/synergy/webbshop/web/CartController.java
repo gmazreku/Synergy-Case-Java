@@ -57,4 +57,11 @@ public class CartController {
                 ? ResponseEntity.status(HttpStatus.CREATED).body(result.value())
                 : ResponseEntity.badRequest().body(new Requests.ErrorResponse(result.error()));
     }
+    @PostMapping("/{cartId}/discount")
+    public ResponseEntity<?> applyDiscount(@PathVariable UUID cartId, @RequestBody Requests.ApplyDiscountRequest request){
+        Result<Cart> result = carts.applyDiscount(cartId, request.code());
+        return result.success()
+                ? ResponseEntity.ok(result.value())
+                : ResponseEntity.badRequest().body(new Requests.ErrorResponse(result.error()));
+    }
 }

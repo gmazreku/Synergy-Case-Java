@@ -7,7 +7,7 @@ GET {{base}}/products
 POST {{base}}/carts
 
 ###
-@cart = a7bb4a16-c8c8-406c-b7d0-b06887cea91f
+@cart = b739000b-62c1-46e8-a295-a824696b071f
 
 ### Lägg en produkt i varukorgen
 POST {{base}}/carts/{{cart}}/items
@@ -29,3 +29,9 @@ PUT {{base}}/admin/products/1
 Content-Type: application/json
 
 { "price": 899, "stock": 2 }
+
+### Rabattkod på varukorgen
+POST {{base}}/carts/{{cart}}/discount
+Content-Type: application/json
+
+{"code" :  "JUL20"}
