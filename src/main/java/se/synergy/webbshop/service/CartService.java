@@ -3,6 +3,7 @@ package se.synergy.webbshop.service;
 import se.synergy.webbshop.data.Store;
 import se.synergy.webbshop.model.Cart;
 import se.synergy.webbshop.model.CartItem;
+import se.synergy.webbshop.model.DiscountCode;
 import se.synergy.webbshop.model.Product;
 
 import java.util.Optional;
@@ -48,6 +49,35 @@ public class CartService {
         }
 
         cart.getItems().add(new CartItem(productId, quantity));
+        return Result.ok(cart);
+    }
+
+    // Ny metod för att lägga till rabattkoder
+    public Result<Cart> applyDiscount(UUID cartId, String code){
+        Optional<Cart> maybeCart = getCart(cartId);
+        if (maybeCart.isEmpty()) {
+            return Result.fail("Varukorgen finns inte.");
+        }
+        Cart cart = maybeCart.get();
+
+        if (cart.isCheckedOut()) {
+            return Result.fail("Varukorgen är redan utcheckad.");
+        }
+
+        // Kunden kan endast använda en rabattkod per varukorg
+        if (cart.getDiscountCode() != null){
+            return Result.fail("Du kan endast använda en kod per varukorg.");
+        }
+
+        // Letar upp koden i Store, oavsett om man skrivit med stora eller små bokstäver.
+        Optional<DiscountCode> discount = store.getCodes().stream()
+                .filter(d -> d.getCode().equalsIgnoreCase(code))
+                .findFirst();
+        if(discount.isEmpty()){
+            return Result.fail(("Ogiltig rabattkod."));
+        }
+
+        cart.setDiscountCode(discount.get());
         return Result.ok(cart);
     }
 
