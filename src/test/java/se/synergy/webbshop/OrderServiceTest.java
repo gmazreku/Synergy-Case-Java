@@ -43,6 +43,20 @@ class OrderServiceTest {
     }
 
     @Test
+    void checkout_whenSameProductAddedInSeveralLines_andTotalExceedsStock_fails() {
+        Cart cart = carts.createCart();
+        // Hörlurar, 2 i lager. Läggs till i två omgångar, totalt 3 st.
+        carts.addItem(cart.getId(), 1, 1);
+        carts.addItem(cart.getId(), 1, 2);
+
+        Result<Order> result = orders.checkout(cart.getId());
+
+        // Checkouten ska misslyckas och lagret ska vara orört
+        assertFalse(result.success());
+        assertEquals(2, stockOf(1));
+    }
+
+    @Test
     void checkout_whenQuantityIsMoreThanStock_fails() {
         Cart cart = carts.createCart();
         carts.addItem(cart.getId(), 1, 3); // Hörlurar, 2 i lager
