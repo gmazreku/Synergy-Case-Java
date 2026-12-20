@@ -12,6 +12,8 @@ public class Order {
     private final List<OrderLine> lines = new ArrayList<>();
     private BigDecimal subtotal = BigDecimal.ZERO;
     private BigDecimal shipping = BigDecimal.ZERO;
+    private String discountCode;
+    private BigDecimal discount = BigDecimal.ZERO;
     private BigDecimal total = BigDecimal.ZERO;
     private final LocalDateTime createdAt = LocalDateTime.now();
 
@@ -30,4 +32,18 @@ public class Order {
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public String getDiscountCode(){
+        return discountCode;
+    }
+    public void setDiscountCode(String discountCode){
+        this.discountCode = discountCode;
+    }
+
+    public BigDecimal getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(BigDecimal discount) {
+        this.discount = discount;
+    }
 }

@@ -7,13 +7,13 @@ GET {{base}}/products
 POST {{base}}/carts
 
 ###
-@cart = b739000b-62c1-46e8-a295-a824696b071f
+@cart = 31d8573a-1986-4d52-84df-862571795ccc
 
 ### Lägg en produkt i varukorgen
 POST {{base}}/carts/{{cart}}/items
 Content-Type: application/json
 
-{ "productId": 1, "quantity": 2 }
+{ "productId": 1, "quantity": 1 }
 
 ### Visa varukorgen
 GET {{base}}/carts/{{cart}}

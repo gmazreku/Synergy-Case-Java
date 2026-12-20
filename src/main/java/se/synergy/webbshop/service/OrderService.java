@@ -1,13 +1,10 @@
 package se.synergy.webbshop.service;
 
 import se.synergy.webbshop.data.Store;
-import se.synergy.webbshop.model.Cart;
-import se.synergy.webbshop.model.CartItem;
-import se.synergy.webbshop.model.Order;
-import se.synergy.webbshop.model.OrderLine;
-import se.synergy.webbshop.model.Product;
+import se.synergy.webbshop.model.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -81,8 +78,21 @@ public class OrderService {
                 .map(OrderLine::lineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         order.setSubtotal(subtotal);
-        order.setShipping(subtotal.compareTo(new BigDecimal("500")) >= 0 ? BigDecimal.ZERO : new BigDecimal("49"));
-        order.setTotal(order.getSubtotal().add(order.getShipping()));
+
+        // Räknar ut rabatten på varorna om varukorgen har en rabattkod
+        BigDecimal discount = BigDecimal.ZERO;
+        DiscountCode code = cart.getDiscountCode();
+        if (code != null) {
+            discount = subtotal.multiply(BigDecimal.valueOf(code.getPercent()))
+                    .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+            order.setDiscountCode(code.getCode());
+        }
+        order.setDiscount(discount);
+
+        // Fraktgränsen räknas på summan efter rabatt
+        BigDecimal afterDiscount = subtotal.subtract(discount);
+        order.setShipping(afterDiscount.compareTo(new BigDecimal("500")) >= 0 ? BigDecimal.ZERO : new BigDecimal("49"));
+        order.setTotal(afterDiscount.add(order.getShipping()));
 
         cart.setCheckedOut(true);
         store.getOrders().add(order);
